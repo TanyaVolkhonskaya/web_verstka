@@ -102,7 +102,6 @@ document.addEventListener('DOMContentLoaded', () => {
       title: fd.get('title').trim(),
       category: fd.get('category'),
       desc: fd.get('desc').trim(),
-      rating: Number(fd.get('rating')),
     }));
     form.reset();
     updateProjectState();
