@@ -1,191 +1,148 @@
-document.addEventListener('DOMContentLoaded', () => {
-  const list = document.getElementById('projectsList');
-  const form = document.getElementById('projectForm');
-  const errorEl = document.getElementById('formError');
-  const filterBtns = document.querySelectorAll('.filter-btn');
-  const searchInput = document.getElementById('searchInput');
-  const projectSubmit = document.getElementById('projectSubmit');
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Итоговый проект</title>
+  <meta name="description" content="Сайт-портфолио студента: проекты, фильтры, таблица, форма обратной связи.">
+  <meta property="og:title" content="Портфолио Ивана Иванова">
+  <meta property="og:description" content="Проекты, таблица, форма обратной связи.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/images/avatar.webp">
+  <link rel="icon" href="assets/images/favicon.wepb" type="image/x-icon">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <a class="logo" href="#top">Портфолио</a>
+      <nav aria-label="Навигация">
+        <ul class="nav">
+          <li><a href="#about">Обо мне</a></li>
+          <li><a href="#projects">Проекты</a></li>
+          <li><a href="#table">Таблица</a></li>
+          <li><a href="#contacts">Контакты</a></li>
+        </ul>
+      </nav>
+      <button class="theme-btn" type="button" aria-label="Сменить тему">День</button>
+    </div>
+  </header>
 
-  const initial = [
-    { title: 'Игра', category: 'web', desc: "Мяу мяу мяу..." },
-    { title: 'Приложение', category: 'dev', desc: "Мяу мяу мяу..." },
-    { title: 'Галерея', category: 'web',desc: "Мяу мяу мяу..."},
-  ];
+  <main id="top">
+    <section class="hero" id="about">
+      <div class="container hero__inner">
+        <div>
+          <h1>Волхонская Татьяна</h1>
+          <p>Умница, красавица, комсомолка</p>
+          <a class="btn" href="#projects">Смотреть проекты</a>
+        </div>
+        <img class="hero__avatar" src="assets/images/avatar.webp"
+             alt="Фото Волхонской Татьяны" loading="lazy">
+      </div>
+    </section>
 
-  function createCard(p) {
-    const li = document.createElement('li');
-    li.className = 'card';
-    li.dataset.category = p.category;
+    <section class="section" id="projects">
+      <div class="container">
+        <h2>Моя гордость</h2>
 
-    const img = document.createElement('img');
-    img.className = 'card__img';
-    img.src = 'assets/images/cat.webp';
-    img.alt = `Скриншот проекта «${p.title}»`;
-    img.loading = 'lazy';
+        <div class="filters">
+          <button class="filter-btn is-active" type="button" data-filter="all">Все</button>
+          <button class="filter-btn" type="button" data-filter="web">Сайты</button>
+          <button class="filter-btn" type="button" data-filter="dev">Программы</button>
+        </div>
 
-    const h3 = document.createElement('h3');
-    h3.textContent = p.title;
+        <input type="search" id="searchInput" class="search-input"
+               placeholder="Поиск по проектам...">
 
-    const desc = document.createElement('p');
-    desc.textContent = p.desc;
+        <ul class="projects" id="projectsList"></ul>
 
-    const del = document.createElement('button');
-    del.type = 'button';
-    del.className = 'btn btn--danger';
-    del.textContent = 'Удалить';
-    del.addEventListener('click', () => li.remove());
+        <form class="form" id="projectForm" novalidate>
+          <h3>Добавить проект</h3>
+          <label>Название
+            <input type="text" name="title" placeholder="мяу мяу мяу..." required minlength="2">
+          </label>
+          <label>Категория
+            <select name="category" required>
+              <option value="">Выберите</option>
+              <option value="web">Сайты</option>
+              <option value="dev">Программы</option>
+            </select>
+          </label>
+          <label>Описание
+            <textarea name="desc" placeholder="мяу мяу мяу..." required minlength="5"></textarea>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="featured" checked> Просто тык!
+          </label>
+          <p class="error" id="formError"></p>
+          <button class="btn" type="submit" id="projectSubmit" disabled>Добавить</button>
+        </form>
+      </div>
+    </section>
 
-    li.append(img, h3, desc, del);
-    return li;
-  }
+    <section class="section" id="table">
+      <div class="container">
+        <h2>Таблица проектов</h2>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Проект</th>
+              <th>Категория</th>
+              <th>Стек</th>
+              <th>Год</th>
+              <th>Статус</th>
+              <th>Действие</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+          <tfoot>
+            <tr>
+              <td class="table__total" colspan="6">Итого проектов:</td>
+              <td class="table__total">8</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
 
-  initial.forEach(p => list.append(createCard(p)));
+    <section class="section" id="contacts">
+      <div class="container">
+        <h2>Контакты</h2>
+        <form class="form" id="contactForm" novalidate>
+          <label>Имя
+            <input type="text" name="name" placeholder="Ваше имя" required minlength="2">
+          </label>
+          <label>Тема
+            <select name="topic" required>
+              <option value="">Выберите</option>
+              <option value="job">Работа</option>
+              <option value="question">Вопрос</option>
+            </select>
+          </label>
+          <fieldset class="radio-group">
+            <legend>Связь</legend>
+            <label><input type="radio" name="contact" value="email" checked> Email</label>
+            <label><input type="radio" name="contact" value="phone"> Телефон</label>
+          </fieldset>
+          <label class="check">
+            <input type="checkbox" name="agree" required> Согласен с обработкой данных
+          </label>
+          <label>Сообщение
+            <textarea name="message" placeholder="Сообщение" required minlength="10"></textarea>
+          </label>
+          <p class="error" id="contactError"></p>
+          <p class="success" id="contactSuccess"></p>
+          <button class="btn" type="submit" id="contactSubmit" disabled>Отправить</button>
+        </form>
+      </div>
+    </section>
+  </main>
 
-  filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach(b => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      const f = btn.dataset.filter;
-      list.querySelectorAll('.card').forEach(card => {
-        const match = f === 'all' || card.dataset.category === f;
-        card.classList.toggle('is-hidden', !match);
-      });
-    });
-  });
+  <footer class="footer">
+    <div class="container"><p>© 2026 Волхонская Татьяна</p></div>
+  </footer>
 
-  searchInput.addEventListener('input', () => {
-    const q = searchInput.value.trim().toLowerCase();
-    list.querySelectorAll('.card').forEach(card => {
-      const title = card.querySelector('h3').textContent.toLowerCase();
-      const hide = q !== '' && !title.includes(q);
-      card.classList.toggle('is-hidden', hide);
-    });
-  });
-
-  searchInput.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      searchInput.value = '';
-      list.querySelectorAll('.card').forEach(c => c.classList.remove('is-hidden'));
-    }
-  });
-
-  function getProjectErrors() {
-    const fd = new FormData(form);
-    const title = fd.get('title').trim();
-    const category = fd.get('category');
-    const desc = fd.get('desc').trim();
-    const errors = [];
-    if (title.length < 2) errors.push('Название минимум 2 символа.');
-    if (!category) errors.push('Выберите категорию.');
-    if (desc.length < 5) errors.push('Описание минимум 5 символов.');
-    return errors;
-  }
-
-  function updateProjectState() {
-    const errors = getProjectErrors();
-    projectSubmit.disabled = errors.length > 0;
-    errorEl.textContent = errors.length ? errors[0] : '';
-  }
-
-  form.addEventListener('input', updateProjectState);
-  form.addEventListener('change', updateProjectState);
-
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    const errors = getProjectErrors();
-    if (errors.length) {
-      errorEl.textContent = errors[0];
-      return;
-    }
-    const fd = new FormData(form);
-    list.append(createCard({
-      title: fd.get('title').trim(),
-      category: fd.get('category'),
-      desc: fd.get('desc').trim(),
-    }));
-    form.reset();
-    updateProjectState();
-  });
-
-  const tableBody = document.getElementById('tableBody');
-  const rows = [
-    ['01', 'Проект 1', 'мяу', 'мяу', '-', '-'],
-    ['02', 'Проект 2', 'мяу', '-', 'мяу', '-'],
-    ['03', 'Проект 3', 'мяу', '-', 'мяу', '-'],
-    ['04', 'Проект 4', 'мяу', '-', '-', 'мяу'],
-    ['05', 'Проект 5', 'мяу', 'мяу', '-', '-'],
-    ['06', 'Проект 6', 'мяу', '-', '-', 'мяу'],
-    ['07', 'Проект 7', 'мяу', '-', '-', 'мяу'],
-    ['08', 'Проект 8', 'мяу', '-', 'мяу', '-'],
-  ];
-
-  rows.forEach(r => {
-    const tr = document.createElement('tr');
-    r.forEach(cell => {
-      const td = document.createElement('td');
-      td.textContent = cell;
-      tr.append(td);
-    });
-    const tdAction = document.createElement('td');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn';
-    btn.textContent = 'Выбрать';
-    btn.addEventListener('click', e => {
-      e.stopPropagation();
-      tr.classList.toggle('is-selected');
-    });
-    tdAction.append(btn);
-    tr.append(tdAction);
-    tableBody.append(tr);
-  });
-
-  const themeBtn = document.querySelector('.theme-btn');
-  themeBtn.addEventListener('click', () => {
-    document.body.classList.toggle('light');
-    const isLight = document.body.classList.contains('light');
-    themeBtn.textContent = isLight ? 'Ночь' : 'День';
-  });
-
-  const contactForm = document.getElementById('contactForm');
-  const contactError = document.getElementById('contactError');
-  const contactSuccess = document.getElementById('contactSuccess');
-  const contactSubmit = document.getElementById('contactSubmit');
-
-  function getContactErrors() {
-    const fd = new FormData(contactForm);
-    const name = fd.get('name').trim();
-    const topic = fd.get('topic');
-    const agree = fd.get('agree');
-    const message = fd.get('message').trim();
-    const errors = [];
-    if (name.length < 2) errors.push(' ');
-    if (!topic) errors.push('Выберите тему.');
-    if (!agree) errors.push('Нужно согласие.');
-    if (message.length < 10) errors.push('Сообщение минимум 10 символов.');
-    return errors;
-  }
-
-  function updateContactState() {
-    const errors = getContactErrors();
-    contactSubmit.disabled = errors.length > 0;
-    contactError.textContent = errors.length ? errors[0] : '';
-  }
-
-  contactForm.addEventListener('input', updateContactState);
-  contactForm.addEventListener('change', updateContactState);
-
-  contactForm.addEventListener('submit', e => {
-    e.preventDefault();
-    const errors = getContactErrors();
-    contactSuccess.textContent = '';
-    if (errors.length) {
-      contactError.textContent = errors[0];
-      return;
-    }
-    contactError.textContent = '';
-    contactSuccess.textContent = 'Форма отправлена!';
-    contactForm.reset();
-    updateContactState();
-  });
-});
+  <script src="js/script.js"></script>
+</body>
+</html>
