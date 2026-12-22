@@ -74,12 +74,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const title = fd.get('title').trim();
     const category = fd.get('category');
     const desc = fd.get('desc').trim();
-    const rating = Number(fd.get('rating'));
     const errors = [];
     if (title.length < 2) errors.push('Название минимум 2 символа.');
     if (!category) errors.push('Выберите категорию.');
     if (desc.length < 5) errors.push('Описание минимум 5 символов.');
-    if (rating < 1 || rating > 5) errors.push('Оценка 1–5.');
     return errors;
   }
 
