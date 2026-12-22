@@ -69,34 +69,45 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  function validateProjectForm() {
+  function getProjectErrors() {
     const fd = new FormData(form);
     const title = fd.get('title').trim();
     const category = fd.get('category');
     const desc = fd.get('desc').trim();
     const rating = Number(fd.get('rating'));
-    return title.length >= 2 && category && desc.length >= 5 && rating >= 1 && rating <= 5;
+    const errors = [];
+    if (title.length < 2) errors.push('Название минимум 2 символа.');
+    if (!category) errors.push('Выберите категорию.');
+    if (desc.length < 5) errors.push('Описание минимум 5 символов.');
+    if (rating < 1 || rating > 5) errors.push('Оценка 1–5.');
+    return errors;
   }
 
-  form.addEventListener('input', () => {
-    projectSubmit.disabled = !validateProjectForm();
-  });
+  function updateProjectState() {
+    const errors = getProjectErrors();
+    projectSubmit.disabled = errors.length > 0;
+    errorEl.textContent = errors.length ? errors[0] : '';
+  }
+
+  form.addEventListener('input', updateProjectState);
+  form.addEventListener('change', updateProjectState);
 
   form.addEventListener('submit', e => {
     e.preventDefault();
+    const errors = getProjectErrors();
+    if (errors.length) {
+      errorEl.textContent = errors[0];
+      return;
+    }
     const fd = new FormData(form);
-    const title = fd.get('title').trim();
-    const category = fd.get('category');
-    const desc = fd.get('desc').trim();
-
-    if (title.length < 2) { errorEl.textContent = 'Название минимум 2 символа.'; return; }
-    if (!category) { errorEl.textContent = 'Выберите категорию.'; return; }
-    if (desc.length < 5) { errorEl.textContent = 'Описание минимум 5 символов.'; return; }
-
-    errorEl.textContent = '';
-    list.append(createCard({ title, category, desc, rating }));
+    list.append(createCard({
+      title: fd.get('title').trim(),
+      category: fd.get('category'),
+      desc: fd.get('desc').trim(),
+      rating: Number(fd.get('rating')),
+    }));
     form.reset();
-    projectSubmit.disabled = true;
+    updateProjectState();
   });
 
   const tableBody = document.getElementById('tableBody');
@@ -132,7 +143,6 @@ document.addEventListener('DOMContentLoaded', () => {
     tableBody.append(tr);
   });
 
-  // тема
   const themeBtn = document.querySelector('.theme-btn');
   themeBtn.addEventListener('click', () => {
     document.body.classList.toggle('light');
@@ -140,47 +150,45 @@ document.addEventListener('DOMContentLoaded', () => {
     themeBtn.textContent = isLight ? 'Ночь' : 'День';
   });
 
-  // контакты
   const contactForm = document.getElementById('contactForm');
   const contactError = document.getElementById('contactError');
   const contactSuccess = document.getElementById('contactSuccess');
   const contactSubmit = document.getElementById('contactSubmit');
 
-  function validateContactForm() {
+  function getContactErrors() {
     const fd = new FormData(contactForm);
     const name = fd.get('name').trim();
     const topic = fd.get('topic');
     const agree = fd.get('agree');
     const message = fd.get('message').trim();
-    return name.length >= 2 &&
-           topic &&
-           agree &&
-           message.length >= 10;
+    const errors = [];
+    if (name.length < 2) errors.push(' ');
+    if (!topic) errors.push('Выберите тему.');
+    if (!agree) errors.push('Нужно согласие.');
+    if (message.length < 10) errors.push('Сообщение минимум 10 символов.');
+    return errors;
   }
 
-  function updateContactButton() {
-    contactSubmit.disabled = !validateContactForm();
+  function updateContactState() {
+    const errors = getContactErrors();
+    contactSubmit.disabled = errors.length > 0;
+    contactError.textContent = errors.length ? errors[0] : '';
   }
 
-  contactForm.addEventListener('input', updateContactButton);
-  contactForm.addEventListener('change', updateContactButton);
+  contactForm.addEventListener('input', updateContactState);
+  contactForm.addEventListener('change', updateContactState);
 
   contactForm.addEventListener('submit', e => {
     e.preventDefault();
-    const fd = new FormData(contactForm);
-    const name = fd.get('name').trim();
-    const topic = fd.get('topic');
-    const agree = fd.get('agree');
-
+    const errors = getContactErrors();
     contactSuccess.textContent = '';
-    if (name.length < 2) { contactError.textContent = 'Введите имя.'; return; }
-    if (!topic) { contactError.textContent = 'Выберите тему.'; return; }
-    if (!agree) { contactError.textContent = 'Нужно согласие.'; return; }
-    if (fd.get('message').trim().length < 10) { contactError.textContent = 'Сообщение минимум 10 символов.'; return; }
-
+    if (errors.length) {
+      contactError.textContent = errors[0];
+      return;
+    }
     contactError.textContent = '';
     contactSuccess.textContent = 'Форма отправлена!';
     contactForm.reset();
-    contactSubmit.disabled = true;
+    updateContactState();
   });
 });
